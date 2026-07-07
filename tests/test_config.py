@@ -59,7 +59,7 @@ def test_settings_has_defaults(monkeypatch):
     assert settings.GIGACHAT_MODEL == "GigaChat"
     assert settings.GIGACHAT_TIMEOUT == 30
     assert settings.GIGACHAT_MAX_RETRIES == 2
-    assert settings.PARSER_URL == "https://domstolovaya.ru/"
+    assert settings.PARSER_URL == "https://domstolovaya.ru/menu/"
     assert settings.PARSER_REQUEST_TIMEOUT == 15
     assert settings.DATABASE_URL == "sqlite:///menu.db"
     assert settings.API_HOST == "0.0.0.0"

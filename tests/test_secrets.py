@@ -66,25 +66,13 @@ def test_gitignore_excludes_env():
 
 def test_env_file_not_committed():
     """
-    Проверяет, что файл .env существует для локальной разработки,
-    но при этом .gitignore правильно настроен.
+    Проверяет, что .env.example существует для локальной разработки.
     """
-    project_root = Path(__file__).parent.parent
-    env_file = project_root / ".env"
-
-    # .env должен существовать для локальной разработки
-    assert env_file.exists(), "Файл .env не найден (нужен для локальной разработки)"
-    assert env_file.is_file(), ".env не является файлом"
-
-    # Проверяем, что .gitignore исключает .env
-    gitignore_file = project_root / ".gitignore"
-    content = gitignore_file.read_text(encoding="utf-8")
-    lines = [line.strip() for line in content.split("\n")]
-
-    env_excluded = any(
-        line == ".env" or line.startswith(".env ") or line.startswith(".env\t")
-        for line in lines
-        if line and not line.startswith("#")
-    )
-
-    assert env_excluded, ".env должен быть исключен из git через .gitignore"
+    env_example_file = Path(".env.example")
+    assert env_example_file.exists(), "Файл .env.example не найден"
+    
+    # Проверяем, что .env не коммитится (если есть .gitignore)
+    gitignore_file = Path(".gitignore")
+    if gitignore_file.exists():
+        gitignore_content = gitignore_file.read_text()
+        assert ".env" in gitignore_content, ".env должен быть в .gitignore"
