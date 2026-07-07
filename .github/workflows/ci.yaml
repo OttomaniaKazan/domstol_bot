@@ -45,7 +45,6 @@ jobs:
         echo "GIGACHAT_CLIENT_ID=test_client_id" >> $GITHUB_ENV
         echo "GIGACHAT_AUTH_KEY=test_auth_key" >> $GITHUB_ENV
         echo "MAX_BOT_TOKEN=test_bot_token" >> $GITHUB_ENV
-        echo "DATABASE_URL=sqlite:///test.db" >> $GITHUB_ENV
         echo "API_HOST=localhost" >> $GITHUB_ENV
         echo "API_PORT=8000" >> $GITHUB_ENV
 
