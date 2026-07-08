@@ -10,7 +10,7 @@ import time
 from typing import Dict, List
 
 from gigachat import GigaChat
-from gigachat.models import MessagesRole
+from gigachat.models import Chat, Messages, MessagesRole
 
 from config.settings import settings
 
@@ -97,17 +97,20 @@ class GigaChatClient:
         Raises:
             Exception: если все попытки исчерпаны
         """
-        # Формируем сообщения для API
+        # Формируем сообщения для API (используем модели Pydantic из SDK)
         messages = [
-            {
-                "role": MessagesRole.SYSTEM,
-                "content": system_prompt,
-            },
-            {
-                "role": MessagesRole.USER,
-                "content": user_prompt,
-            },
+            Messages(
+                role=MessagesRole.SYSTEM,
+                content=system_prompt,
+            ),
+            Messages(
+                role=MessagesRole.USER,
+                content=user_prompt,
+            ),
         ]
+
+        # Создаем объект Chat
+        chat_request = Chat(messages=messages)
 
         last_exception = None
 
@@ -126,7 +129,7 @@ class GigaChatClient:
                 start_time = time.time()
 
                 # Вызываем API
-                response = self.client.chat(messages=messages)
+                response = self.client.chat(chat_request)
 
                 duration_ms = int((time.time() - start_time) * 1000)
 
