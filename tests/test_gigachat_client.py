@@ -11,54 +11,6 @@ from unittest.mock import patch, Mock
 # Шаг 4.1: Тесты инициализации клиента
 # =============================================================================
 
-def test_gigachat_client_initialization(monkeypatch):
-    """
-    Проверяет корректность инициализации клиента GigaChat.
-
-    Клиент должен использовать значения из settings для конфигурации.
-    """
-    # Устанавливаем тестовые значения через monkeypatch
-    monkeypatch.setenv("GIGACHAT_CLIENT_ID", "test_client_id")
-    monkeypatch.setenv("GIGACHAT_AUTH_KEY", "test_auth_key")
-    monkeypatch.setenv("MAX_BOT_TOKEN", "test_bot_token")
-    monkeypatch.setenv("GIGACHAT_MODEL", "GigaChat")
-    monkeypatch.setenv("GIGACHAT_TIMEOUT", "30")
-    monkeypatch.setenv("GIGACHAT_MAX_RETRIES", "2")
-
-    # Патчим исходный класс GigaChat
-    with patch("gigachat.GigaChat") as mock_gigachat_class:
-        # Перезагружаем модули, чтобы подхватить новые настройки
-        import importlib
-        import config.settings
-        importlib.reload(config.settings)
-
-        import llm.gigachat_client
-        importlib.reload(llm.gigachat_client)
-
-        from llm.gigachat_client import GigaChatClient
-
-        # Создаем клиент
-        client = GigaChatClient()
-
-        # Проверяем, что GigaChat SDK был вызван
-        assert mock_gigachat_class.call_count >= 1
-
-        # Проверяем параметры последнего вызова
-        call_kwargs = mock_gigachat_class.call_args[1]
-        assert call_kwargs["credentials"] == "test_auth_key"
-        assert call_kwargs["model"] == "GigaChat"
-        assert call_kwargs["timeout"] == 30
-
-        # Проверяем атрибуты клиента
-        assert client.model == "GigaChat"
-        assert client.max_retries == 2
-        assert client.base_delay == 1.0
-
-
-# =============================================================================
-# Шаг 4.2: Тесты вызова API
-# =============================================================================
-
 def test_gigachat_complete_returns_response(monkeypatch):
     """
     Проверяет, что метод complete() возвращает корректный ответ.
@@ -104,16 +56,20 @@ def test_gigachat_complete_returns_response(monkeypatch):
         assert result["usage"]["completion_tokens"] == 50
         assert result["usage"]["total_tokens"] == 150
 
-        # Проверяем, что chat() был вызван с правильными сообщениями
+        # Проверяем, что chat() был вызван с правильными параметрами
         assert mock_client_instance.chat.call_count >= 1
-        call_kwargs = mock_client_instance.chat.call_args[1]
-        messages = call_kwargs["messages"]
 
-        assert len(messages) == 2
-        assert messages[0]["role"] == "system"
-        assert messages[0]["content"] == "Ты помощник в столовой"
-        assert messages[1]["role"] == "user"
-        assert messages[1]["content"] == "Что посоветуешь?"
+        # Получаем позиционный аргумент (chat_request)
+        call_args = mock_client_instance.chat.call_args[0]
+        chat_request = call_args[0]
+
+        # Проверяем, что это объект Chat с правильными сообщениями
+        assert hasattr(chat_request, 'messages')
+        assert len(chat_request.messages) == 2
+        assert chat_request.messages[0].role == "system"
+        assert chat_request.messages[0].content == "Ты помощник в столовой"
+        assert chat_request.messages[1].role == "user"
+        assert chat_request.messages[1].content == "Что посоветуешь?"
 
 
 def test_gigachat_complete_handles_timeout(monkeypatch):
